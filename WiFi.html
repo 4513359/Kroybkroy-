@@ -1,1 +1,54 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - মো: বিদ্যুৎ শেখ</title>
+<style>
+body{font-family:sans-serif; text-align:center; padding:20px; background:#222; margin:0;}
+.box{background:white; max-width:420px; margin:0 auto; padding:25px; border-radius:15px;}
+input{width:90%; padding:12px; margin:8px 0; border:1px solid #ddd; border-radius:8px; font-size:16px;}
+button{width:95%; padding:15px; border:none; border-radius:8px; font-size:18px; font-weight:bold; color:white; cursor:pointer; background:#e2136e;}
+a{display:block; background:#e2136e; color:white; padding:15px; border-radius:8px; font-weight:bold; text-decoration:none; margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🔒 এডমিন প্যানেল</h1>
+<p>মো: বিদ্যুৎ শেখ - খালি আপনার লাইগা</p>
 
+<!-- পাসওয়ার্ড দেওয়ার জায়গা -->
+<div id="login">
+<p>পাসওয়ার্ড দেন:</p>
+<input type="password" id="pass" placeholder="পাসওয়ার্ড">
+<button onclick="check()">ঢুকেন</button>
+<p id="wrong" style="color:red;"></p>
+<p style="font-size:12px; color:#666;">পাসওয়ার্ড: 01637554829 - আপনার বিকাশ নাম্বার</p>
+</div>
+
+<!-- পাসওয়ার্ড ঠিক হইলে এইটা দেখাইবো -->
+<div id="panel" style="display:none;">
+<h2>✅ স্বাগতম বিদ্যুৎ শেখ ভাই!</h2>
+<a href="wifi.html">📶 WiFi পেমেন্ট পেজ - দেখেন</a>
+<a href="index.html">🛒 ক্রয়-বিক্রয় সাইট - দেখেন</a>
+<hr>
+<h3>৮ জন কাস্টমার:</h3>
+<p>আনিস, রাহিম, মুন্নী, হৃদয়, Tn শেমল, বাবু, মনির, tn ফারিয়া</p>
+<p>১০০ টাকা - ৩০ দিন - বিকাশ: 01637554829</p>
+<p>C64: 192.168.0.1 | Tenda1: 192.168.0.4 | Tenda2: 192.168.0.2 | Tenda3: 192.168.0.3<br>Camera: 192.168.0.66, 192.168.0.102</p>
+</div>
+</div>
+
+<script>
+function check(){
+  var p = document.getElementById('pass').value;
+  if(p == "01637554829"){
+    document.getElementById('login').style.display="none";
+    document.getElementById('panel').style.display="block";
+  } else {
+    document.getElementById('wrong').innerHTML="❌ ভুল পাসওয়ার্ড!";
+  }
+}
+</script>
+</body>
+</html>
