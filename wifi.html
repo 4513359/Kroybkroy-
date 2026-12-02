@@ -3,19 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shahji Bazar WiFi - সব কাস্টমার</title>
+<title>Shahji Bazar WiFi</title>
 <style>
 body{font-family:sans-serif;text-align:center;padding:15px;background:#f0f0f0}
 h1{color:#0b6e4f;margin-bottom:2px}
-.top{background:#0b6e4f;color:white;padding:12px;border-radius:12px;max-width:420px;margin:10px auto}
 .box{background:white;padding:15px;border-radius:15px;max-width:420px;margin:15px auto;box-shadow:0 0 10px #ccc}
 .days{font-size:45px;color:red;font-weight:bold}
 button{color:white;border:none;padding:13px;font-size:16px;border-radius:10px;width:100%;margin-top:8px;cursor:pointer}
 .bkash{background:#E2136E}.wa{background:#25D366}.imo{background:#00A8FF}
-.extend{background:#4CAF50}
+.extend{background:#4CAF50}.nameBtn{background:#0b6e4f;font-size:18px}
+.backBtn{background:#666}
 .warn{background:#ffe0e0;padding:8px;border-radius:8px;margin-top:8px}
 .small{color:#666;font-size:13px}
-/* নিজের পপ-আপ - ব্রাউজারের alert না */
 #popupBg{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center}
 #popup{background:white;padding:20px;border-radius:15px;max-width:320px;width:85%;text-align:center}
 #popup button{background:#0b6e4f;margin-top:12px}
@@ -25,15 +24,14 @@ button{color:white;border:none;padding:13px;font-size:16px;border-radius:10px;wi
 <h1>Shahji Bazar WiFi</h1>
 <p class="small">জামালপুর সদর | শাহজী বাজার | 📞 01637554829</p>
 
-<div class="top"><b>মোট কাস্টমার: ৯ জন</b><br>সবাই ০২ ডিসেম্বর ২০২৬ - ০১ জানুয়ারি ২০২৭</div>
-<div id="list"></div>
+<div id="main"></div>
 
-<div class="box">
+<div class="box" id="ownerBox">
 <h3>🔐 মালিকের জন্য</h3>
-<p class="small">টাকা পাইলে ঐ কাস্টমারের কার্ডে "টাকা পাইছি" চাপ দিবেন<br>পাসওয়ার্ড: <b>1234</b></p>
+<button class="extend" onclick="showAll()">👁️ সব কাস্টমার দেখুন (মালিক)</button>
+<p class="small" style="margin-top:8px">কাস্টমাররা শুধু নিজেরটা দেখবো</p>
 </div>
 
-<!-- সুন্দর পপ-আপ -->
 <div id="popupBg" onclick="closePopup()">
   <div id="popup" onclick="event.stopPropagation()">
     <div id="popupText" style="font-size:18px;line-height:1.6"></div>
@@ -63,40 +61,62 @@ let customers = JSON.parse(localStorage.getItem(KEY));
 if(!customers || customers.length !== 9){
   customers = defaultCustomers;
   localStorage.setItem(KEY, JSON.stringify(customers));
-  localStorage.removeItem("shahji_customers");
 }
-
 function save(){ localStorage.setItem(KEY, JSON.stringify(customers)); }
-
-// নতুন পপ-আপ - alert এর বদলে
-function showPopup(text){ document.getElementById("popupText").innerHTML = text; document.getElementById("popupBg").style.display = "flex"; }
+function showPopup(t){ document.getElementById("popupText").innerHTML = t; document.getElementById("popupBg").style.display = "flex"; }
 function closePopup(){ document.getElementById("popupBg").style.display = "none"; }
 
-function render(){
-  const list = document.getElementById("list");
-  list.innerHTML = "";
-  customers.forEach((c, i)=>{
-    const endDate = new Date(c.end);
-    const now = new Date();
-    const diff = Math.ceil((endDate - now)/(1000*60*60*24));
-    let msg = diff <= 0 ? "⛔ প্যাকেজ শেষ!" : diff <= 3 ? "⚠️ " + diff + " দিন বাকি! দ্রুত টাকা পাঠান" : "✅ নেট ঠিক আছে";
-    let endText = endDate.toLocaleDateString("bn-BD", {day:"numeric", month:"long", year:"numeric"});
-    list.innerHTML += `
-    <div class="box">
-      <h2>${c.name}</h2>
-      <p class="small">শুরু: ${c.start} <br> শেষ: ${endText}</p>
-      <p>বাকি:</p>
-      <div class="days">${diff > 0 ? diff + " দিন" : "0 দিন"}</div>
-      <div class="warn">${msg}</div>
-      <button class="bkash" onclick="payBkash('${c.name}')">💰 বিকাশে টাকা পাঠান</button>
-      <button class="wa" onclick="openWA('${c.name}')">💚 WhatsApp - ${c.name}</button>
-      <button class="imo" onclick="openImo()">💙 imo তে মেসেজ</button>
-      <button class="extend" onclick="extend(${i})">✅ টাকা পাইছি - ৩০ দিন বাড়ান</button>
-    </div>`;
-  });
+function showNames(){
+  let h = `<div class="box"><h2>👋 আসসালামু আলাইকুম</h2><p>আপনার নামে চাপ দিন</p>`;
+  customers.forEach((c,i)=>{ h += `<button class="nameBtn" onclick="showOne(${i})">${c.name}</button>`; });
+  h += `</div>`;
+  document.getElementById("main").innerHTML = h;
+  document.getElementById("ownerBox").style.display = "block";
 }
 
-function extend(i){
+function showOne(i){
+  let c = customers[i];
+  let endDate = new Date(c.end);
+  let now = new Date();
+  let diff = Math.ceil((endDate - now)/(1000*60*60*24));
+  let msg = diff <= 0 ? "⛔ প্যাকেজ শেষ!" : diff <= 3 ? "⚠️ " + diff + " দিন বাকি! দ্রুত টাকা পাঠান" : "✅ নেট ঠিক আছে";
+  let endText = endDate.toLocaleDateString("bn-BD", {day:"numeric", month:"long", year:"numeric"});
+  document.getElementById("main").innerHTML = `
+  <div class="box">
+    <h2>আসসালামু আলাইকুম, ${c.name} 👋</h2>
+    <p class="small">শুরু: ${c.start} <br> শেষ: ${endText}</p>
+    <p>বাকি:</p>
+    <div class="days">${diff > 0 ? diff + " দিন" : "0 দিন"}</div>
+    <div class="warn">${msg}</div>
+    <button class="bkash" onclick="payBkash('${c.name}')">💰 বিকাশে টাকা পাঠান</button>
+    <button class="wa" onclick="openWA('${c.name}')">💚 WhatsApp - ${c.name}</button>
+    <button class="imo" onclick="openImo()">💙 imo তে মেসেজ</button>
+    <button class="extend" onclick="extend(${i})">✅ টাকা পাইছি - ৩০ দিন বাড়ান</button>
+    <button class="backBtn" onclick="showNames()">⬅️ পিছনে যান</button>
+  </div>`;
+}
+
+function showAll(){
+  let p = prompt("মালিকের পাসওয়ার্ড দেন:");
+  if(p !== PASSWORD){ showPopup("ভুল পাসওয়ার্ড!"); return; }
+  showAllNoPass();
+}
+
+function showAllNoPass(){
+  document.getElementById("ownerBox").style.display = "none";
+  let h = `<div class="box"><h2>👑 মালিক - সব কাস্টমার (৯ জন)</h2><p class="small">আপনি সব দেখতেছেন</p></div>`;
+  customers.forEach((c,i)=>{
+    let endDate = new Date(c.end);
+    let now = new Date();
+    let diff = Math.ceil((endDate - now)/(1000*60*60*24));
+    let endText = endDate.toLocaleDateString("bn-BD", {day:"numeric", month:"long", year:"numeric"});
+    h += `<div class="box"><h2>${c.name}</h2><p class="small">শুরু: ${c.start} <br> শেষ: ${endText}</p><div class="days">${diff>0?diff+" দিন":"0 দিন"}</div><button class="extend" onclick="extend(${i}, true)">✅ টাকা পাইছি - ৩০ দিন বাড়ান</button><button class="wa" onclick="openWA('${c.name}')">💚 WhatsApp - ${c.name}</button></div>`;
+  });
+  h += `<div class="box"><button class="backBtn" onclick="showNames()">⬅️ পিছনে যান</button></div>`;
+  document.getElementById("main").innerHTML = h;
+}
+
+function extend(i, isOwner){
   let p = prompt("মালিকের পাসওয়ার্ড দেন:");
   if(p !== PASSWORD){ showPopup("ভুল পাসওয়ার্ড!"); return; }
   let oldEnd = new Date(customers[i].end);
@@ -105,27 +125,29 @@ function extend(i){
   base.setDate(base.getDate() + 30);
   customers[i].end = base.toISOString();
   customers[i].start = now.toLocaleDateString("bn-BD", {day:"numeric", month:"long", year:"numeric"});
-  save(); render();
+  save();
   showPopup(customers[i].name + " এর ৩০ দিন বাইড়া গেছে!<br>নতুন শেষ: " + base.toLocaleDateString("bn-BD"));
+  if(isOwner) showAllNoPass(); else showOne(i);
 }
-
 function payBkash(name){
   navigator.clipboard.writeText(myNum).then(()=>{
     showPopup("বিকাশ নাম্বার কপি হইছে: <b>01637554829</b><br>" + name + " - Send Money করেন");
     setTimeout(()=>{ window.location.href = "bkash://"; }, 800);
   });
 }
-function openWA(name){
-  window.open("https://wa.me/" + myNumIntl + "?text=আমি " + name + ", WiFi এর টাকা পাঠাইছি", "_blank");
-}
-function openImo(){
-  navigator.clipboard.writeText(myNum).then(()=>{
-    showPopup("imo নাম্বার কপি হইছে: <b>01637554829</b>");
-  });
-}
+function openWA(name){ window.open("https://wa.me/" + myNumIntl + "?text=আমি " + name + ", WiFi এর টাকা পাঠাইছি", "_blank"); }
+function openImo(){ navigator.clipboard.writeText(myNum).then(()=>{ showPopup("imo নাম্বার কপি হইছে: <b>01637554829</b>"); }); }
 
-render();
-setInterval(render, 60000);
+// লিংক চেক
+let params = new URLSearchParams(window.location.search);
+let owner = params.get("owner");
+let urlName = params.get("name");
+if(owner === "1234"){
+  showAllNoPass();
+} else if(urlName){
+  let idx = customers.findIndex(c=>c.name.toLowerCase()===urlName.toLowerCase());
+  if(idx>=0) showOne(idx); else showNames();
+} else showNames();
 </script>
 </body>
 </html>
