@@ -15,21 +15,30 @@ button{color:white;border:none;padding:13px;font-size:16px;border-radius:10px;wi
 .extend{background:#4CAF50}
 .warn{background:#ffe0e0;padding:8px;border-radius:8px;margin-top:8px}
 .small{color:#666;font-size:13px}
+/* নিজের পপ-আপ - ব্রাউজারের alert না */
+#popupBg{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center}
+#popup{background:white;padding:20px;border-radius:15px;max-width:320px;width:85%;text-align:center}
+#popup button{background:#0b6e4f;margin-top:12px}
 </style>
 </head>
 <body>
 <h1>Shahji Bazar WiFi</h1>
 <p class="small">জামালপুর সদর | শাহজী বাজার | 📞 01637554829</p>
 
-<div class="top">
-<b>মোট কাস্টমার: ৯ জন</b><br>সবাই ০২ ডিসেম্বর ২০২৬ - ০১ জানুয়ারি ২০২৭
-</div>
-
+<div class="top"><b>মোট কাস্টমার: ৯ জন</b><br>সবাই ০২ ডিসেম্বর ২০২৬ - ০১ জানুয়ারি ২০২৭</div>
 <div id="list"></div>
 
 <div class="box">
 <h3>🔐 মালিকের জন্য</h3>
 <p class="small">টাকা পাইলে ঐ কাস্টমারের কার্ডে "টাকা পাইছি" চাপ দিবেন<br>পাসওয়ার্ড: <b>1234</b></p>
+</div>
+
+<!-- সুন্দর পপ-আপ -->
+<div id="popupBg" onclick="closePopup()">
+  <div id="popup" onclick="event.stopPropagation()">
+    <div id="popupText" style="font-size:18px;line-height:1.6"></div>
+    <button onclick="closePopup()">OK</button>
+  </div>
 </div>
 
 <script>
@@ -38,7 +47,6 @@ const myNumIntl = "8801637554829";
 const PASSWORD = "1234";
 const KEY = "shahji_customers_FINAL_9";
 
-// ফাইনাল ৯ জন - এটাই থাকবো
 let defaultCustomers = [
   { name: "Anis", end: "2027-01-01T10:00:00", start: "02 ডিসেম্বর 2026" },
   { name: "Rahim", end: "2027-01-01T10:00:00", start: "02 ডিসেম্বর 2026" },
@@ -59,6 +67,10 @@ if(!customers || customers.length !== 9){
 }
 
 function save(){ localStorage.setItem(KEY, JSON.stringify(customers)); }
+
+// নতুন পপ-আপ - alert এর বদলে
+function showPopup(text){ document.getElementById("popupText").innerHTML = text; document.getElementById("popupBg").style.display = "flex"; }
+function closePopup(){ document.getElementById("popupBg").style.display = "none"; }
 
 function render(){
   const list = document.getElementById("list");
@@ -86,7 +98,7 @@ function render(){
 
 function extend(i){
   let p = prompt("মালিকের পাসওয়ার্ড দেন:");
-  if(p !== PASSWORD){ alert("ভুল পাসওয়ার্ড!"); return; }
+  if(p !== PASSWORD){ showPopup("ভুল পাসওয়ার্ড!"); return; }
   let oldEnd = new Date(customers[i].end);
   let now = new Date();
   let base = oldEnd > now ? oldEnd : now;
@@ -94,13 +106,13 @@ function extend(i){
   customers[i].end = base.toISOString();
   customers[i].start = now.toLocaleDateString("bn-BD", {day:"numeric", month:"long", year:"numeric"});
   save(); render();
-  alert(customers[i].name + " এর ৩০ দিন বাইড়া গেছে! নতুন শেষ: " + base.toLocaleDateString("bn-BD"));
+  showPopup(customers[i].name + " এর ৩০ দিন বাইড়া গেছে!<br>নতুন শেষ: " + base.toLocaleDateString("bn-BD"));
 }
 
 function payBkash(name){
   navigator.clipboard.writeText(myNum).then(()=>{
-    alert("বিকাশ নাম্বার কপি হইছে: " + myNum + "\n\n" + name + " - Send Money করেন");
-    window.location.href = "bkash://";
+    showPopup("বিকাশ নাম্বার কপি হইছে: <b>01637554829</b><br>" + name + " - Send Money করেন");
+    setTimeout(()=>{ window.location.href = "bkash://"; }, 800);
   });
 }
 function openWA(name){
@@ -108,8 +120,7 @@ function openWA(name){
 }
 function openImo(){
   navigator.clipboard.writeText(myNum).then(()=>{
-    alert("imo নাম্বার কপি হইছে: " + myNum);
-    window.location.href = "imo://";
+    showPopup("imo নাম্বার কপি হইছে: <b>01637554829</b>");
   });
 }
 
