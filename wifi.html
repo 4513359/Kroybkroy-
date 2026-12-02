@@ -1,49 +1,67 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shahji Bazar WiFi - মো: বিদ্যুৎ শেখ</title>
+<title>Shahji Bazar WiFi</title>
 <style>
-body{font-family:sans-serif; text-align:center; padding:15px; background:#f5f5f5; margin:0;}
-.box{background:white; max-width:420px; margin:0 auto; padding:25px; border-radius:15px; box-shadow:0 0 15px #ccc;}
-input{width:90%; padding:12px; margin:8px 0; border:1px solid #ddd; border-radius:8px; font-size:16px;}
-button{width:95%; padding:15px; border:none; border-radius:8px; font-size:18px; font-weight:bold; color:white; cursor:pointer;}
-.pink{background:#e2136e;}
-.bkash{font-size:26px; color:#e2136e; font-weight:bold;}
+body{font-family:sans-serif;text-align:center;padding:15px;background:#f5f5f5}
+.box{background:white;max-width:420px;margin:0 auto;padding:20px;border-radius:15px}
+input{width:90%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
+button{width:95%;padding:14px;border:none;border-radius:8px;font-size:17px;font-weight:bold;color:white;cursor:pointer}
+.pink{background:#e2136e}.green{background:green}.red{background:red}
+.warn{background:#fff3cd;padding:12px;border-radius:8px;border:2px solid orange}
+.blocked{background:#ffe0e0;padding:12px;border-radius:8px;border:2px solid red}
 </style>
 </head>
 <body>
 <div class="box">
-<a href="admin.html">⬅️ এডমিনে ফিরেন</a>
 <h1>Shahji Bazar WiFi</h1>
-<p>মালিক: মো: বিদ্যুৎ শেখ</p>
-<hr>
-<div style="background:#fff3cd; padding:12px; border-radius:8px;">
-⚠️ <b>আগামীকাল মেয়াদ শেষ!</b><br>এখনই ১০০ টাকা বিকাশ করেন
-</div><br>
-<div style="background:#ffe0e0; padding:12px; border-radius:8px;">
-🔴 <b>মেয়াদ শেষ হইলে WiFi বন্ধ!</b><br>নিচে পেমেন্ট করুন
-</div><br>
-<h2>WiFi চালু করতে পেমেন্ট করুন</h2>
-<p>বিকাশ Send Money:</p>
-<div class="bkash">01637554829</div>
-<p>(মো: বিদ্যুৎ শেখ)</p>
+<p>মালিক: মো: বিদ্যুৎ শেখ - 01637554829</p>
+<div id="status"></div>
+<div id="payBox">
+<h3>WiFi চালু করতে পেমেন্ট করুন</h3>
+<p>বিকাশ Send Money: <b style="color:#e2136e;font-size:22px">01637554829</b></p>
 <p><b>১০০ টাকা - ৩০ দিন</b></p>
-<form onsubmit="pay(event)">
-<input id="name" placeholder="আপনার নাম - যেমন: আনিস" required>
-<input id="bkash2" placeholder="আপনার বিকাশ নাম্বার" required>
-<input id="trxid" placeholder="বিকাশ TrxID" required>
-<button class="pink" type="submit">পেমেন্ট করুন - WiFi চালু করেন</button>
-</form>
-<p id="result" style="color:green; font-weight:bold;"></p>
-<hr>
-<p>কাস্টমার: আনিস, রাহিম, মুন্নী, হৃদয়, Tn শেমল, বাবু, মনির, tn ফারিয়া</p>
-<p style="font-size:12px; color:#666;">C64: 192.168.0.1 | Tenda1: 192.168.0.4 | Tenda2: 192.168.0.2 | Tenda3: 192.168.0.3<br>Camera: 192.168.0.66, 192.168.0.102</p>
+<input id="name" placeholder="আপনার নাম">
+<input id="trxid" placeholder="বিকাশ TrxID">
+<button class="pink" onclick="pay()">পেমেন্ট করুন</button>
+<p id="result"></p>
+</div>
+<a href="https://wa.me/8801637554829?text=WiFi%20পেমেন্ট%20করছি" style="display:block;margin-top:10px">WhatsApp এ বিদ্যুৎ শেখ কে জানান</a>
+<br><a href="admin.html">⬅️ এডমিন</a>
 </div>
 <script>
-function pay(e){e.preventDefault();var n=document.getElementById('name').value;var t=document.getElementById('trxid').value;document.getElementById('result').innerHTML="✅ ধন্যবাদ "+n+"! TrxID "+t+" পাইছি। বিদ্যুৎ শেখ চেক কইরা WiFi চালু কইরা দিবো - ৩০ দিন।";}
+// কাস্টমারের শেষ পেমেন্টের তারিখ - আপনি এডমিন থেকে বদলাবেন
+// উদাহরণ: আনিস টাকা দিছে ১ তারিখে, মেয়াদ শেষ ৩১ তারিখে
+let lastPay = localStorage.getItem('lastPay');
+if(!lastPay){ lastPay = new Date().toISOString(); localStorage.setItem('lastPay', lastPay); }
+let payDate = new Date(lastPay);
+let endDate = new Date(payDate); endDate.setDate(endDate.getDate()+30);
+let today = new Date();
+let diff = Math.ceil((endDate - today)/(1000*60*60*24));
+let s = document.getElementById('status');
+
+if(diff <= 0){
+  s.innerHTML = '<div class="blocked"><h2>🔴 WiFi বন্ধ!</h2>আপনার মেয়াদ শেষ! এখনই ১০০ টাকা দেন, তাইলে আবার চালু হইবো।</div>';
+  // বন্ধ হইলে নোটিফিকেশন
+  if(Notification.permission !== 'granted') Notification.requestPermission();
+  else new Notification('Shahji Bazar WiFi বন্ধ!', {body:'আপনার WiFi বন্ধ হইছে, টাকা দেন'});
+} else if(diff == 1){
+  s.innerHTML = '<div class="warn"><h2>⚠️ কালকে বন্ধ হইয়া যাইবো!</h2>আর মাত্র <b>১ দিন</b> বাকি! কালকের মধ্যে ১০০ টাকা বিকাশ করেন, নাইলে WiFi বন্ধ হইয়া যাইবো।</div>';
+  if(Notification.permission !== 'granted') Notification.requestPermission();
+  else new Notification('WiFi মেয়াদ শেষের ১ দিন বাকি!', {body:'কালকে বন্ধ হইবো, এখনই টাকা দেন'});
+} else {
+  s.innerHTML = '<div style="background:#d4edda;padding:12px;border-radius:8px">✅ WiFi চালু আছে<br>আর <b>'+diff+' দিন</b> বাকি আছে। মেয়াদ শেষ: '+endDate.toLocaleDateString('bn-BD')+'</div>';
+}
+function pay(){
+  let n=document.getElementById('name').value;
+  let t=document.getElementById('trxid').value;
+  if(!n||!t){alert('নাম আর TrxID দেন');return;}
+  document.getElementById('result').innerHTML='✅ ধন্যবাদ '+n+'! TrxID '+t+' পাইছি। বিদ্যুৎ শেখ চেক কইরা চালু করবো।';
+  // WhatsApp এ আপনাকে জানাবে
+  window.open('https://wa.me/8801637554829?text='+encodeURIComponent(n+' WiFi টাকা দিছে, TrxID: '+t), '_blank');
+}
 </script>
 </body>
 </html>
