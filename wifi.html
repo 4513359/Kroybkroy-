@@ -15,8 +15,7 @@ body { background:#f0f2f5; padding:12px; }
 .pay-box button { background:white; color:#e2136e; border:none; padding:8px 18px; border-radius:20px; font-weight:bold; cursor:pointer; }
 .contact-row { display:flex; gap:8px; margin-top:10px; }
 .contact-row a { flex:1; text-align:center; padding:10px; border-radius:8px; color:white; text-decoration:none; font-weight:bold; font-size:13px; }
-.imo-btn { background:#00b4ff; }
-.wa-btn { background:#25D366; }
+.imo-btn { background:#00b4ff; } .wa-btn { background:#25D366; }
 .search-box { display:flex; gap:8px; margin-bottom:12px; }
 .search-box input { flex:1; padding:12px; border:1px solid #ddd; border-radius:10px; font-size:15px; }
 .search-box button { padding:12px 16px; background:#0f3d2e; color:white; border:none; border-radius:10px; }
@@ -24,15 +23,12 @@ body { background:#f0f2f5; padding:12px; }
 .card-top { display:flex; justify-content:space-between; align-items:center; }
 .card-top h3 { font-size:18px; }
 .badge { padding:5px 10px; border-radius:20px; font-size:12px; font-weight:bold; }
-.badge-green { background:#d1fae5; color:#065f46; }
-.badge-red { background:#fee2e2; color:#991b1b; }
-.badge-yellow { background:#fef3c7; color:#92400e; }
+.badge-green { background:#d1fae5; color:#065f46; } .badge-red { background:#fee2e2; color:#991b1b; } .badge-yellow { background:#fef3c7; color:#92400e; }
 .dates { font-size:13px; color:#666; margin:8px 0; line-height:1.6; }
 .days { font-size:14px; font-weight:bold; margin-bottom:10px; }
 .btn-row { display:flex; gap:8px; margin-bottom:8px; }
 .btn-row button { flex:1; padding:10px; border:none; border-radius:8px; font-size:13px; font-weight:bold; cursor:pointer; }
-.btn-green { background:#16a34a; color:white; }
-.btn-red { background:#dc2626; color:white; }
+.btn-green { background:#16a34a; color:white; } .btn-red { background:#dc2626; color:white; }
 .wifi-btn { width:100%; padding:12px; background:#2563eb; color:white; border:none; border-radius:8px; font-weight:bold; margin-bottom:8px; cursor:pointer; font-size:14px; }
 .pay-row { display:flex; gap:8px; }
 .pay-row a, .pay-row button { flex:1; text-align:center; padding:10px 4px; border:none; border-radius:8px; font-size:12px; font-weight:bold; text-decoration:none; cursor:pointer; color:white; }
@@ -40,24 +36,42 @@ body { background:#f0f2f5; padding:12px; }
 .add-box { background:white; padding:14px; border-radius:12px; margin-top:12px; }
 .add-box input { width:100%; padding:11px; margin-bottom:8px; border:1px solid #ddd; border-radius:8px; }
 .add-box button { width:100%; padding:12px; background:#0f3d2e; color:white; border:none; border-radius:8px; font-weight:bold; }
-.lock { text-align:center; padding:40px 20px; background:white; border-radius:12px; }
-.lock input { padding:12px; width:100%; margin:12px 0; border:1px solid #ddd; border-radius:8px; text-align:center; font-size:18px; }
-.lock button { padding:12px 30px; background:#0f3d2e; color:white; border:none; border-radius:8px; }
+.lock { text-align:center; padding:30px 20px; background:white; border-radius:12px; }
+.lock input, .lock select { padding:12px; width:100%; margin:10px 0; border:1px solid #ddd; border-radius:8px; text-align:center; font-size:16px; }
+.lock button { padding:12px 30px; background:#0f3d2e; color:white; border:none; border-radius:8px; font-weight:bold; width:100%; margin-top:8px; }
+.tab-btn { display:flex; gap:8px; margin-bottom:10px; }
+.tab-btn button { flex:1; padding:12px; border:2px solid #0f3d2e; background:white; border-radius:10px; font-weight:bold; cursor:pointer; }
+.tab-btn button.active { background:#0f3d2e; color:white; }
+.logout { background:#dc2626; color:white; border:none; padding:10px; width:100%; border-radius:8px; font-weight:bold; margin-top:10px; }
 </style>
 </head>
 <body>
 
 <div id="loginBox" class="lock">
-  <h2>🔒 Shahji Customer</h2>
-  <p>পাসওয়ার্ড দেন</p>
-  <input type="password" id="passInput" placeholder="পাসওয়ার্ড">
-  <br><button onclick="checkPass()">ঢুকুন</button>
+  <h2>📶 Shahji WiFi</h2>
+  <p>আপনি কে?</p>
+  <div class="tab-btn">
+    <button id="tabCustomer" class="active" onclick="switchTab('customer')">👤 আমি কাস্টমার</button>
+    <button id="tabAdmin" onclick="switchTab('admin')">👑 আমি মালিক</button>
+  </div>
+
+  <div id="customerLogin">
+    <p>আপনার নাম সিলেক্ট করেন</p>
+    <select id="customerSelect"></select>
+    <button onclick="customerLogin()">আমারটা দেখুন ➡️</button>
+  </div>
+
+  <div id="adminLogin" style="display:none;">
+    <p>মালিকের পাসওয়ার্ড দেন</p>
+    <input type="password" id="passInput" placeholder="পাসওয়ার্ড">
+    <button onclick="checkPass()">ঢুকুন</button>
+  </div>
 </div>
 
 <div id="mainBox" style="display:none;">
   <div class="header">
-    <h1>👥 Shahji Customer List</h1>
-    <p>মোট কাস্টমার: <span id="totalCount">0</span> জন</p>
+    <h1 id="headerTitle">👥 Shahji Customer List</h1>
+    <p id="headerSub">মোট কাস্টমার: <span id="totalCount">0</span> জন</p>
   </div>
 
   <div id="payBox" class="pay-box">
@@ -71,25 +85,26 @@ body { background:#f0f2f5; padding:12px; }
     </div>
   </div>
 
-  <div class="search-box">
+  <div class="search-box" id="searchBox">
     <input type="text" id="searchInput" placeholder="নাম দিয়া খুঁজুন..." oninput="renderCustomers()">
     <button onclick="renderCustomers()">খুঁজুন</button>
   </div>
 
   <div id="customerList"></div>
 
-  <div class="add-box">
+  <div class="add-box" id="addBox">
     <h3>➕ নতুন কাস্টমার যোগ করুন</h3>
     <input type="text" id="newName" placeholder="কাস্টমারের নাম">
     <input type="date" id="newStart">
     <input type="number" id="newDays" placeholder="কয় দিনের জন্য? যেমন 30" value="30">
     <button onclick="addCustomer()">যোগ করুন</button>
   </div>
+  <button class="logout" onclick="location.reload()">🚪 লগআউট</button>
 </div>
 
 <script>
 const PASSWORD = "1234";
-const KEY = "shahji_customers_FINAL_13";
+const KEY = "shahji_customers_FINAL_14";
 const BKASH_NUM = "01637554829";
 const defaultCustomers = [
   { name: "Anis", end: "2026-12-31T10:00:00", start: "01 ডিসেম্বর 2026" },
@@ -104,42 +119,75 @@ const defaultCustomers = [
   { name: "Shorif", end: "2026-12-31T10:00:00", start: "01 ডিসেম্বর 2026" },
 ];
 let customers = JSON.parse(localStorage.getItem(KEY));
-if(!customers || customers.length !== 10){
-  customers = defaultCustomers;
-  localStorage.setItem(KEY, JSON.stringify(customers));
+if(!customers || customers.length !== 10){ customers = defaultCustomers; localStorage.setItem(KEY, JSON.stringify(customers)); }
+
+let isAdmin = false;
+let currentCustomer = null;
+
+// ড্রপডাউনে নাম ভরা
+let sel = document.getElementById("customerSelect");
+customers.forEach(c=>{ let o=document.createElement("option"); o.value=c.name; o.text=c.name; sel.appendChild(o); });
+
+function switchTab(t){
+  document.getElementById("tabCustomer").classList.toggle("active", t==="customer");
+  document.getElementById("tabAdmin").classList.toggle("active", t==="admin");
+  document.getElementById("customerLogin").style.display = t==="customer" ? "block" : "none";
+  document.getElementById("adminLogin").style.display = t==="admin" ? "block" : "none";
+}
+function openMain(){
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("mainBox").style.display = "block";
+  renderCustomers();
 }
 function checkPass(){
   let p = document.getElementById("passInput").value;
   if(p === PASSWORD){
-    document.getElementById("loginBox").style.display = "none";
-    document.getElementById("mainBox").style.display = "block";
-    renderCustomers();
+    isAdmin = true; currentCustomer = null;
+    document.getElementById("headerTitle").innerText = "👥 Shahji Customer List - মালিক";
+    document.getElementById("headerSub").innerHTML = 'মোট কাস্টমার: <span id="totalCount">0</span> জন';
+    document.getElementById("searchBox").style.display = "flex";
+    document.getElementById("addBox").style.display = "block";
+    openMain();
   } else { alert("ভুল পাসওয়ার্ড!"); }
 }
-function save(){ localStorage.setItem(KEY, JSON.stringify(customers)); }
-function copyBkash(){
-  navigator.clipboard.writeText(BKASH_NUM).then(()=>{ alert("বিকাশ নাম্বার কপি হইছে: " + BKASH_NUM); });
+function customerLogin(){
+  let name = document.getElementById("customerSelect").value;
+  isAdmin = false; currentCustomer = name;
+  document.getElementById("headerTitle").innerText = "👋 আসসালামু আলাইকুম, " + name;
+  document.getElementById("headerSub").innerText = "শুধু আপনারটাই দেখতেছেন";
+  document.getElementById("searchBox").style.display = "none";
+  document.getElementById("addBox").style.display = "none";
+  document.getElementById("payForText").innerText = name + " এর জন্য পেমেন্ট করুন - Send Money করুন";
+  openMain();
 }
+function save(){ localStorage.setItem(KEY, JSON.stringify(customers)); }
+function copyBkash(){ navigator.clipboard.writeText(BKASH_NUM).then(()=>{ alert("বিকাশ নাম্বার কপি হইছে: " + BKASH_NUM); }); }
 function selectWifi(name){
   document.getElementById("payForText").innerText = name + " এর জন্য পেমেন্ট করুন - Send Money করুন";
   document.getElementById("payBox").scrollIntoView({behavior: "smooth"});
   document.getElementById("payBox").style.border = "3px solid yellow";
   setTimeout(()=>{ document.getElementById("payBox").style.border = "3px solid transparent"; }, 3000);
-  alert(name + " সিলেক্ট হইছে! এখন বিকাশে টাকা পাঠান।");
 }
 function renderCustomers(){
   let q = document.getElementById("searchInput").value.toLowerCase();
   let list = document.getElementById("customerList");
   list.innerHTML = "";
   let now = new Date();
-  customers.forEach((c, index) => {
-    if(q && !c.name.toLowerCase().includes(q)) return;
+  let showList = customers;
+  if(!isAdmin && currentCustomer){ showList = customers.filter(c=>c.name===currentCustomer); }
+  showList.forEach((c) => {
+    let index = customers.findIndex(x=>x.name===c.name);
+    if(isAdmin && q && !c.name.toLowerCase().includes(q)) return;
     let endDate = new Date(c.end);
     let diff = Math.ceil((endDate - now) / (1000 * 60 * 60 * 24));
     let badgeClass = "", badgeText = "";
     if(diff < 0){ badgeClass = "badge-red"; badgeText = "❌ শেষ"; }
     else if(diff <= 7){ badgeClass = "badge-yellow"; badgeText = "⚠️ " + diff + " দিন বাকি"; }
     else { badgeClass = "badge-green"; badgeText = "✅ " + diff + " দিন বাকি"; }
+    let adminBtns = "";
+    if(isAdmin){
+      adminBtns = `<div class="btn-row"><button class="btn-green" onclick="add30(${index})">💰 টাকা পাঠাইছি - ৩০ দিন বাড়ান</button><button class="btn-red" onclick="deleteCustomer(${index})">🗑️ ডিলিট</button></div>`;
+    }
     let div = document.createElement("div");
     div.className = "card";
     div.innerHTML = `
@@ -147,10 +195,7 @@ function renderCustomers(){
       <div class="dates">শুরু: ${c.start}<br>শেষ: ${endDate.toLocaleDateString('bn-BD', {day:'numeric', month:'long', year:'numeric'})}</div>
       <div class="days">বাকি আছে: ${diff < 0 ? 0 : diff} দিন</div>
       <button class="wifi-btn" onclick="selectWifi('${c.name}')">📶 WiFi Select করুন - পেমেন্টে যান</button>
-      <div class="btn-row">
-        <button class="btn-green" onclick="add30(${index})">💰 টাকা পাঠাইছি - ৩০ দিন বাড়ান</button>
-        <button class="btn-red" onclick="deleteCustomer(${index})">🗑️ ডিলিট</button>
-      </div>
+      ${adminBtns}
       <div class="pay-row">
         <button class="bkash-btn" onclick="copyBkash()">📱 বিকাশ: 01637-554829</button>
         <a class="imo-btn" style="background:#00b4ff;" href="https://imo.im/01637554829" target="_blank">💬 ইমু</a>
@@ -159,7 +204,7 @@ function renderCustomers(){
     `;
     list.appendChild(div);
   });
-  document.getElementById("totalCount").innerText = customers.length;
+  if(isAdmin) document.getElementById("totalCount").innerText = customers.length;
 }
 function add30(index){
   if(!confirm(customers[index].name + " এর ৩০ দিন বাড়াই দিমু?")) return;
