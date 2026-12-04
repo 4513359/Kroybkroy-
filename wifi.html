@@ -3,151 +3,180 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shahji Bazar WiFi</title>
+<title>Shahji - Customer List</title>
 <style>
-body{font-family:sans-serif;text-align:center;padding:15px;background:#f0f0f0}
-h1{color:#0b6e4f;margin-bottom:2px}
-.box{background:white;padding:15px;border-radius:15px;max-width:420px;margin:15px auto;box-shadow:0 0 10px #ccc}
-.days{font-size:45px;color:red;font-weight:bold}
-button{color:white;border:none;padding:13px;font-size:16px;border-radius:10px;width:100%;margin-top:8px;cursor:pointer}
-.bkash{background:#E2136E}.wa{background:#25D366}.imo{background:#00A8FF}
-.extend{background:#4CAF50}.nameBtn{background:#0b6e4f;font-size:18px}
-.backBtn{background:#666}
-.warn{background:#ffe0e0;padding:8px;border-radius:8px;margin-top:8px}
-.small{color:#666;font-size:13px}
-#popupBg{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center}
-#popup{background:white;padding:20px;border-radius:15px;max-width:320px;width:85%;text-align:center}
-#popup button{background:#0b6e4f;margin-top:12px}
+* { margin:0; padding:0; box-sizing:border-box; font-family: 'Hind Siliguri', Arial, sans-serif; }
+body { background:#f0f2f5; padding:12px; }
+.header { background:#0f3d2e; color:white; padding:16px; border-radius:12px; text-align:center; margin-bottom:12px; }
+.header h1 { font-size:22px; }
+.header p { font-size:13px; opacity:0.8; }
+.search-box { display:flex; gap:8px; margin-bottom:12px; }
+.search-box input { flex:1; padding:12px; border:1px solid #ddd; border-radius:10px; font-size:15px; }
+.search-box button { padding:12px 16px; background:#0f3d2e; color:white; border:none; border-radius:10px; }
+.card { background:white; border-radius:12px; padding:14px; margin-bottom:10px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.card-top { display:flex; justify-content:space-between; align-items:center; }
+.card-top h3 { font-size:18px; }
+.badge { padding:5px 10px; border-radius:20px; font-size:12px; font-weight:bold; }
+.badge-green { background:#d1fae5; color:#065f46; }
+.badge-red { background:#fee2e2; color:#991b1b; }
+.badge-yellow { background:#fef3c7; color:#92400e; }
+.dates { font-size:13px; color:#666; margin:8px 0; line-height:1.6; }
+.days { font-size:14px; font-weight:bold; margin-bottom:10px; }
+.btn-row { display:flex; gap:8px; }
+.btn-row button { flex:1; padding:10px; border:none; border-radius:8px; font-size:13px; font-weight:bold; cursor:pointer; }
+.btn-green { background:#16a34a; color:white; }
+.btn-red { background:#dc2626; color:white; }
+.btn-blue { background:#2563eb; color:white; }
+.add-box { background:white; padding:14px; border-radius:12px; margin-top:12px; }
+.add-box h3 { margin-bottom:10px; }
+.add-box input { width:100%; padding:11px; margin-bottom:8px; border:1px solid #ddd; border-radius:8px; }
+.add-box button { width:100%; padding:12px; background:#0f3d2e; color:white; border:none; border-radius:8px; font-weight:bold; }
+.lock { text-align:center; padding:40px 20px; background:white; border-radius:12px; }
+.lock input { padding:12px; width:100%; margin:12px 0; border:1px solid #ddd; border-radius:8px; text-align:center; font-size:18px; }
+.lock button { padding:12px 30px; background:#0f3d2e; color:white; border:none; border-radius:8px; }
 </style>
 </head>
 <body>
-<h1>Shahji Bazar WiFi</h1>
-<p class="small">জামালপুর সদর | মেষ্টা হাজীপুর বাজার | 📞 01637554829</p>
 
-<div id="main"></div>
-
-<div class="box" id="ownerBox">
-<h3>🔐 মালিকের জন্য</h3>
-<button class="extend" onclick="showAll()">👁️ সব কাস্টমার দেখুন (মালিক)</button>
-<p class="small" style="margin-top:8px">কাস্টমাররা শুধু নিজেরটা দেখবো</p>
+<div id="loginBox" class="lock">
+  <h2>🔒 Shahji Customer</h2>
+  <p>পাসওয়ার্ড দেন</p>
+  <input type="password" id="passInput" placeholder="পাসওয়ার্ড">
+  <br>
+  <button onclick="checkPass()">ঢুকুন</button>
 </div>
 
-<div id="popupBg" onclick="closePopup()">
-  <div id="popup" onclick="event.stopPropagation()">
-    <div id="popupText" style="font-size:18px;line-height:1.6"></div>
-    <button onclick="closePopup()">OK</button>
+<div id="mainBox" style="display:none;">
+  <div class="header">
+    <h1>👥 Shahji Customer List</h1>
+    <p>মোট কাস্টমার: <span id="totalCount">0</span> জন</p>
+  </div>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="নাম দিয়া খুঁজুন..." oninput="renderCustomers()">
+    <button onclick="renderCustomers()">খুঁজুন</button>
+  </div>
+
+  <div id="customerList"></div>
+
+  <div class="add-box">
+    <h3>➕ নতুন কাস্টমার যোগ করুন</h3>
+    <input type="text" id="newName" placeholder="কাস্টমারের নাম">
+    <input type="date" id="newStart">
+    <input type="number" id="newDays" placeholder="কয় দিনের জন্য? যেমন 30" value="30">
+    <button onclick="addCustomer()">যোগ করুন</button>
   </div>
 </div>
 
 <script>
-const myNum = "01637554829";
-const myNumIntl = "8801637554829";
 const PASSWORD = "1234";
-const KEY = "shahji_customers_FINAL_9";
+const KEY = "shahji_customers_FINAL_11";
 
-let defaultCustomers = [
-  { name: "Anis", end: "2027-01-01T10:00:00", start: "01 ডিসেম্বর 2026" },
-  { name: "Rahim", end: "2027-01-01T10:00:00", start: "01 ডিসেম্বর 2026" },
-  { name: "Munni", end: "2026-12-16T10:00:00", start: "15 নভেম্বর 2026" },
-  { name: "Hridoy", end: "2027-01-01T10:00:00", start: "01 ডিসেম্বর 2026" },
-  { name: "Shamol", end: "2027-01-01T10:00:00", start: "01 ডিসেম্বর 2026" },
-  { name: "Faria", end: "2027-01-01T10:00:00", start: "01 ডিসেম্বর 2026" },
-  { name: "Monir", end: "2027-01-01T10:00:00", start: "01 ডিসেম্বর 2026" },
+const defaultCustomers = [
+  { name: "Anis", end: "2026-12-31T10:00:00", start: "01 ডিসেম্বর 2026" },
+  { name: "Rahim", end: "2026-12-31T10:00:00", start: "01 ডিসেম্বর 2026" },
+  { name: "Munni", end: "2026-12-15T10:00:00", start: "15 নভেম্বর 2026" },
+  { name: "Hridoy", end: "2026-12-31T10:00:00", start: "01 ডিসেম্বর 2026" },
+  { name: "Shamol", end: "2026-12-31T10:00:00", start: "01 ডিসেম্বর 2026" },
+  { name: "Faria", end: "2026-12-31T10:00:00", start: "01 ডিসেম্বর 2026" },
+  { name: "Monir", end: "2026-12-31T10:00:00", start: "01 ডিসেম্বর 2026" },
   { name: "Mousumi", end: "2026-12-10T10:00:00", start: "10 নভেম্বর 2026" },
-  { name: "Babu", end: "2026-12-15T10:00:00", start: "15 নভেম্বর  2026" }
+  { name: "Babu", end: "2026-12-15T10:00:00", start: "15 নভেম্বর 2026" },
+  { name: "Shorif", end: "2026-12-31T10:00:00", start: "01 ডিসেম্বর 2026" },
 ];
 
 let customers = JSON.parse(localStorage.getItem(KEY));
-if(!customers || customers.length !== 9){
+if(!customers || customers.length !== 10){
   customers = defaultCustomers;
   localStorage.setItem(KEY, JSON.stringify(customers));
 }
-function save(){ localStorage.setItem(KEY, JSON.stringify(customers)); }
-function showPopup(t){ document.getElementById("popupText").innerHTML = t; document.getElementById("popupBg").style.display = "flex"; }
-function closePopup(){ document.getElementById("popupBg").style.display = "none"; }
 
-function showNames(){
-  let h = `<div class="box"><h2>👋 আসসালামু আলাইকুম</h2><p>আপনার নামে চাপ দিন</p>`;
-  customers.forEach((c,i)=>{ h += `<button class="nameBtn" onclick="showOne(${i})">${c.name}</button>`; });
-  h += `</div>`;
-  document.getElementById("main").innerHTML = h;
-  document.getElementById("ownerBox").style.display = "block";
+function checkPass(){
+  let p = document.getElementById("passInput").value;
+  if(p === PASSWORD){
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("mainBox").style.display = "block";
+    renderCustomers();
+  } else {
+    alert("ভুল পাসওয়ার্ড!");
+  }
 }
 
-function showOne(i){
-  let c = customers[i];
-  let endDate = new Date(c.end);
+function save(){
+  localStorage.setItem(KEY, JSON.stringify(customers));
+}
+
+function renderCustomers(){
+  let q = document.getElementById("searchInput").value.toLowerCase();
+  let list = document.getElementById("customerList");
+  list.innerHTML = "";
   let now = new Date();
-  let diff = Math.ceil((endDate - now)/(1000*60*60*24));
-  let msg = diff <= 0 ? "⛔ প্যাকেজ শেষ!" : diff <= 3 ? "⚠️ " + diff + " দিন বাকি! দ্রুত টাকা পাঠান" : "✅ নেট ঠিক আছে";
-  let endText = endDate.toLocaleDateString("bn-BD", {day:"numeric", month:"long", year:"numeric"});
-  document.getElementById("main").innerHTML = `
-  <div class="box">
-    <h2>আসসালামু আলাইকুম, ${c.name} 👋</h2>
-    <p class="small">শুরু: ${c.start} <br> শেষ: ${endText}</p>
-    <p>বাকি:</p>
-    <div class="days">${diff > 0 ? diff + " দিন" : "0 দিন"}</div>
-    <div class="warn">${msg}</div>
-    <button class="bkash" onclick="payBkash('${c.name}')">💰 বিকাশে টাকা পাঠান</button>
-    <button class="wa" onclick="openWA('${c.name}')">💚 WhatsApp - ${c.name}</button>
-    <button class="imo" onclick="openImo()">💙 imo তে মেসেজ</button>
-    <button class="extend" onclick="extend(${i})">✅ টাকা পাঠাইছি - ৩০ দিন বাড়ান</button>
-    <button class="backBtn" onclick="showNames()">⬅️ পিছনে যান</button>
-  </div>`;
-}
+  let count = 0;
 
-function showAll(){
-  let p = prompt("মালিকের পাসওয়ার্ড দেন:");
-  if(p !== PASSWORD){ showPopup("ভুল পাসওয়ার্ড!"); return; }
-  showAllNoPass();
-}
-
-function showAllNoPass(){
-  document.getElementById("ownerBox").style.display = "none";
-  let h = `<div class="box"><h2>👑 মালিক - সব কাস্টমার (৯ জন)</h2><p class="small">আপনি সব দেখতেছেন</p></div>`;
-  customers.forEach((c,i)=>{
+  customers.forEach((c, index) => {
+    if(q && !c.name.toLowerCase().includes(q)) return;
+    count++;
     let endDate = new Date(c.end);
-    let now = new Date();
-    let diff = Math.ceil((endDate - now)/(1000*60*60*24));
-    let endText = endDate.toLocaleDateString("bn-BD", {day:"numeric", month:"long", year:"numeric"});
-    h += `<div class="box"><h2>${c.name}</h2><p class="small">শুরু: ${c.start} <br> শেষ: ${endText}</p><div class="days">${diff>0?diff+" দিন":"0 দিন"}</div><button class="extend" onclick="extend(${i}, true)">✅ টাকা পাইছি - ৩০ দিন বাড়ান</button><button class="wa" onclick="openWA('${c.name}')">💚 WhatsApp - ${c.name}</button></div>`;
+    // ঠিক হিসাব: আগে ভাগ তারপর Ceil
+    let diff = Math.ceil((endDate - now) / (1000 * 60 * 60 * 24));
+    let status = "", badgeClass = "", badgeText = "";
+    if(diff < 0){ status = "মেয়াদ শেষ"; badgeClass = "badge-red"; badgeText = "❌ শেষ"; }
+    else if(diff <= 7){ status = "শেষ হইয়া যাইবো"; badgeClass = "badge-yellow"; badgeText = "⚠️ " + diff + " দিন বাকি"; }
+    else { status = "চলতেছে"; badgeClass = "badge-green"; badgeText = "✅ " + diff + " দিন বাকি"; }
+
+    let div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <div class="card-top">
+        <h3>${c.name}</h3>
+        <span class="badge ${badgeClass}">${badgeText}</span>
+      </div>
+      <div class="dates">
+        শুরু: ${c.start}<br>
+        শেষ: ${endDate.toLocaleDateString('bn-BD', {day:'numeric', month:'long', year:'numeric'})}
+      </div>
+      <div class="days">বাকি আছে: ${diff < 0 ? 0 : diff} দিন</div>
+      <div class="btn-row">
+        <button class="btn-green" onclick="add30(${index})">💰 টাকা পাঠাইছি - ৩০ দিন বাড়ান</button>
+        <button class="btn-red" onclick="deleteCustomer(${index})">🗑️ ডিলিট</button>
+      </div>
+    `;
+    list.appendChild(div);
   });
-  h += `<div class="box"><button class="backBtn" onclick="showNames()">⬅️ পিছনে যান</button></div>`;
-  document.getElementById("main").innerHTML = h;
+  document.getElementById("totalCount").innerText = customers.length;
 }
 
-function extend(i, isOwner){
-  let p = prompt("মালিকের পাসওয়ার্ড দেন:");
-  if(p !== PASSWORD){ showPopup("ভুল পাসওয়ার্ড!"); return; }
-  let oldEnd = new Date(customers[i].end);
-  let now = new Date();
-  let base = oldEnd > now ? oldEnd : now;
-  base.setDate(base.getDate() + 30);
-  customers[i].end = base.toISOString();
-  customers[i].start = now.toLocaleDateString("bn-BD", {day:"numeric", month:"long", year:"numeric"});
+function add30(index){
+  if(!confirm(customers[index].name + " এর ৩০ দিন বাড়াই দিমু?")) return;
+  let endDate = new Date(customers[index].end);
+  endDate.setDate(endDate.getDate() + 30);
+  customers[index].end = endDate.toISOString();
   save();
-  showPopup(customers[i].name + " এর ৩০ দিন বাইড়া গেছে!<br>নতুন শেষ: " + base.toLocaleDateString("bn-BD"));
-  if(isOwner) showAllNoPass(); else showOne(i);
+  renderCustomers();
 }
-function payBkash(name){
-  navigator.clipboard.writeText(myNum).then(()=>{
-    showPopup("বিকাশ নাম্বার কপি হইছে: <b>01637554829</b><br>" + name + " - Send Money করেন");
-    setTimeout(()=>{ window.location.href = "bkash://"; }, 800);
-  });
-}
-function openWA(name){ window.open("https://wa.me/" + myNumIntl + "?text=আমি " + name + ", WiFi এর টাকা পাঠাইছি", "_blank"); }
-function openImo(){ navigator.clipboard.writeText(myNum).then(()=>{ showPopup("imo নাম্বার কপি হইছে: <b>01637554829</b>"); }); }
 
-// লিংক চেক
-let params = new URLSearchParams(window.location.search);
-let owner = params.get("owner");
-let urlName = params.get("name");
-if(owner === "1234"){
-  showAllNoPass();
-} else if(urlName){
-  let idx = customers.findIndex(c=>c.name.toLowerCase()===urlName.toLowerCase());
-  if(idx>=0) showOne(idx); else showNames();
-} else showNames();
+function deleteCustomer(index){
+  if(!confirm(customers[index].name + " রে ডিলিট করমু?")) return;
+  customers.splice(index, 1);
+  save();
+  renderCustomers();
+}
+
+function addCustomer(){
+  let name = document.getElementById("newName").value.trim();
+  let startInput = document.getElementById("newStart").value;
+  let days = parseInt(document.getElementById("newDays").value) || 30;
+  if(!name || !startInput){ alert("নাম আর শুরুর তারিখ দেন"); return; }
+  let startDate = new Date(startInput);
+  let endDate = new Date(startDate);
+  endDate.setDate(endDate.getDate() + days);
+  let startBn = startDate.toLocaleDateString('bn-BD', {day:'numeric', month:'long', year:'numeric'});
+  customers.push({ name: name, end: endDate.toISOString(), start: startBn });
+  save();
+  document.getElementById("newName").value = "";
+  renderCustomers();
+  alert(name + " যোগ হইছে!");
+}
 </script>
 </body>
 </html>
