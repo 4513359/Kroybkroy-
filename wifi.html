@@ -5,11 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shahji - Customer List</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; font-family: 'Hind Siliguri', Arial, sans-serif; }
+* { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
 body { background:#f0f2f5; padding:12px; }
 .header { background:#0f3d2e; color:white; padding:16px; border-radius:12px; text-align:center; margin-bottom:12px; }
 .header h1 { font-size:22px; }
-.header p { font-size:13px; opacity:0.8; }
+.pay-box { background:#e2136e; color:white; border-radius:12px; padding:14px; margin-bottom:12px; text-align:center; border:3px solid transparent; }
+.pay-box h3 { font-size:18px; }
+.pay-box .num { font-size:24px; font-weight:bold; margin:6px 0; }
+.pay-box button { background:white; color:#e2136e; border:none; padding:8px 18px; border-radius:20px; font-weight:bold; cursor:pointer; }
+.contact-row { display:flex; gap:8px; margin-top:10px; }
+.contact-row a { flex:1; text-align:center; padding:10px; border-radius:8px; color:white; text-decoration:none; font-weight:bold; font-size:13px; }
+.imo-btn { background:#00b4ff; }
+.wa-btn { background:#25D366; }
 .search-box { display:flex; gap:8px; margin-bottom:12px; }
 .search-box input { flex:1; padding:12px; border:1px solid #ddd; border-radius:10px; font-size:15px; }
 .search-box button { padding:12px 16px; background:#0f3d2e; color:white; border:none; border-radius:10px; }
@@ -22,13 +29,15 @@ body { background:#f0f2f5; padding:12px; }
 .badge-yellow { background:#fef3c7; color:#92400e; }
 .dates { font-size:13px; color:#666; margin:8px 0; line-height:1.6; }
 .days { font-size:14px; font-weight:bold; margin-bottom:10px; }
-.btn-row { display:flex; gap:8px; }
+.btn-row { display:flex; gap:8px; margin-bottom:8px; }
 .btn-row button { flex:1; padding:10px; border:none; border-radius:8px; font-size:13px; font-weight:bold; cursor:pointer; }
 .btn-green { background:#16a34a; color:white; }
 .btn-red { background:#dc2626; color:white; }
-.btn-blue { background:#2563eb; color:white; }
+.wifi-btn { width:100%; padding:12px; background:#2563eb; color:white; border:none; border-radius:8px; font-weight:bold; margin-bottom:8px; cursor:pointer; font-size:14px; }
+.pay-row { display:flex; gap:8px; }
+.pay-row a, .pay-row button { flex:1; text-align:center; padding:10px 4px; border:none; border-radius:8px; font-size:12px; font-weight:bold; text-decoration:none; cursor:pointer; color:white; }
+.bkash-btn { background:#e2136e; }
 .add-box { background:white; padding:14px; border-radius:12px; margin-top:12px; }
-.add-box h3 { margin-bottom:10px; }
 .add-box input { width:100%; padding:11px; margin-bottom:8px; border:1px solid #ddd; border-radius:8px; }
 .add-box button { width:100%; padding:12px; background:#0f3d2e; color:white; border:none; border-radius:8px; font-weight:bold; }
 .lock { text-align:center; padding:40px 20px; background:white; border-radius:12px; }
@@ -42,14 +51,24 @@ body { background:#f0f2f5; padding:12px; }
   <h2>🔒 Shahji Customer</h2>
   <p>পাসওয়ার্ড দেন</p>
   <input type="password" id="passInput" placeholder="পাসওয়ার্ড">
-  <br>
-  <button onclick="checkPass()">ঢুকুন</button>
+  <br><button onclick="checkPass()">ঢুকুন</button>
 </div>
 
 <div id="mainBox" style="display:none;">
   <div class="header">
     <h1>👥 Shahji Customer List</h1>
     <p>মোট কাস্টমার: <span id="totalCount">0</span> জন</p>
+  </div>
+
+  <div id="payBox" class="pay-box">
+    <h3>📱 বিকাশে পেমেন্ট করুন</h3>
+    <p id="payForText">Send Money করুন এই নাম্বারে</p>
+    <div class="num">01637-554829</div>
+    <button onclick="copyBkash()">📋 নাম্বার কপি করুন</button>
+    <div class="contact-row">
+      <a class="imo-btn" href="https://imo.im/01637554829" target="_blank">💬 ইমুতে মেসেজ</a>
+      <a class="wa-btn" href="https://wa.me/8801637554829?text=আসসালামু%20আলাইকুম,%20আমি%20টাকা%20পাঠাইছি" target="_blank">🟢 হোয়াটসঅ্যাপ</a>
+    </div>
   </div>
 
   <div class="search-box">
@@ -70,8 +89,8 @@ body { background:#f0f2f5; padding:12px; }
 
 <script>
 const PASSWORD = "1234";
-const KEY = "shahji_customers_FINAL_11";
-
+const KEY = "shahji_customers_FINAL_13";
+const BKASH_NUM = "01637554829";
 const defaultCustomers = [
   { name: "Anis", end: "2026-12-31T10:00:00", start: "01 ডিসেম্বর 2026" },
   { name: "Rahim", end: "2026-12-31T10:00:00", start: "01 ডিসেম্বর 2026" },
@@ -84,84 +103,75 @@ const defaultCustomers = [
   { name: "Babu", end: "2026-12-15T10:00:00", start: "15 নভেম্বর 2026" },
   { name: "Shorif", end: "2026-12-31T10:00:00", start: "01 ডিসেম্বর 2026" },
 ];
-
 let customers = JSON.parse(localStorage.getItem(KEY));
 if(!customers || customers.length !== 10){
   customers = defaultCustomers;
   localStorage.setItem(KEY, JSON.stringify(customers));
 }
-
 function checkPass(){
   let p = document.getElementById("passInput").value;
   if(p === PASSWORD){
     document.getElementById("loginBox").style.display = "none";
     document.getElementById("mainBox").style.display = "block";
     renderCustomers();
-  } else {
-    alert("ভুল পাসওয়ার্ড!");
-  }
+  } else { alert("ভুল পাসওয়ার্ড!"); }
 }
-
-function save(){
-  localStorage.setItem(KEY, JSON.stringify(customers));
+function save(){ localStorage.setItem(KEY, JSON.stringify(customers)); }
+function copyBkash(){
+  navigator.clipboard.writeText(BKASH_NUM).then(()=>{ alert("বিকাশ নাম্বার কপি হইছে: " + BKASH_NUM); });
 }
-
+function selectWifi(name){
+  document.getElementById("payForText").innerText = name + " এর জন্য পেমেন্ট করুন - Send Money করুন";
+  document.getElementById("payBox").scrollIntoView({behavior: "smooth"});
+  document.getElementById("payBox").style.border = "3px solid yellow";
+  setTimeout(()=>{ document.getElementById("payBox").style.border = "3px solid transparent"; }, 3000);
+  alert(name + " সিলেক্ট হইছে! এখন বিকাশে টাকা পাঠান।");
+}
 function renderCustomers(){
   let q = document.getElementById("searchInput").value.toLowerCase();
   let list = document.getElementById("customerList");
   list.innerHTML = "";
   let now = new Date();
-  let count = 0;
-
   customers.forEach((c, index) => {
     if(q && !c.name.toLowerCase().includes(q)) return;
-    count++;
     let endDate = new Date(c.end);
-    // ঠিক হিসাব: আগে ভাগ তারপর Ceil
     let diff = Math.ceil((endDate - now) / (1000 * 60 * 60 * 24));
-    let status = "", badgeClass = "", badgeText = "";
-    if(diff < 0){ status = "মেয়াদ শেষ"; badgeClass = "badge-red"; badgeText = "❌ শেষ"; }
-    else if(diff <= 7){ status = "শেষ হইয়া যাইবো"; badgeClass = "badge-yellow"; badgeText = "⚠️ " + diff + " দিন বাকি"; }
-    else { status = "চলতেছে"; badgeClass = "badge-green"; badgeText = "✅ " + diff + " দিন বাকি"; }
-
+    let badgeClass = "", badgeText = "";
+    if(diff < 0){ badgeClass = "badge-red"; badgeText = "❌ শেষ"; }
+    else if(diff <= 7){ badgeClass = "badge-yellow"; badgeText = "⚠️ " + diff + " দিন বাকি"; }
+    else { badgeClass = "badge-green"; badgeText = "✅ " + diff + " দিন বাকি"; }
     let div = document.createElement("div");
     div.className = "card";
     div.innerHTML = `
-      <div class="card-top">
-        <h3>${c.name}</h3>
-        <span class="badge ${badgeClass}">${badgeText}</span>
-      </div>
-      <div class="dates">
-        শুরু: ${c.start}<br>
-        শেষ: ${endDate.toLocaleDateString('bn-BD', {day:'numeric', month:'long', year:'numeric'})}
-      </div>
+      <div class="card-top"><h3>${c.name}</h3><span class="badge ${badgeClass}">${badgeText}</span></div>
+      <div class="dates">শুরু: ${c.start}<br>শেষ: ${endDate.toLocaleDateString('bn-BD', {day:'numeric', month:'long', year:'numeric'})}</div>
       <div class="days">বাকি আছে: ${diff < 0 ? 0 : diff} দিন</div>
+      <button class="wifi-btn" onclick="selectWifi('${c.name}')">📶 WiFi Select করুন - পেমেন্টে যান</button>
       <div class="btn-row">
         <button class="btn-green" onclick="add30(${index})">💰 টাকা পাঠাইছি - ৩০ দিন বাড়ান</button>
         <button class="btn-red" onclick="deleteCustomer(${index})">🗑️ ডিলিট</button>
+      </div>
+      <div class="pay-row">
+        <button class="bkash-btn" onclick="copyBkash()">📱 বিকাশ: 01637-554829</button>
+        <a class="imo-btn" style="background:#00b4ff;" href="https://imo.im/01637554829" target="_blank">💬 ইমু</a>
+        <a style="background:#25D366;" href="https://wa.me/8801637554829?text=আমি%20${c.name},%20টাকা%20পাঠাইছি" target="_blank">🟢 হোয়াটসঅ্যাপ</a>
       </div>
     `;
     list.appendChild(div);
   });
   document.getElementById("totalCount").innerText = customers.length;
 }
-
 function add30(index){
   if(!confirm(customers[index].name + " এর ৩০ দিন বাড়াই দিমু?")) return;
   let endDate = new Date(customers[index].end);
   endDate.setDate(endDate.getDate() + 30);
   customers[index].end = endDate.toISOString();
-  save();
-  renderCustomers();
+  save(); renderCustomers();
 }
-
 function deleteCustomer(index){
   if(!confirm(customers[index].name + " রে ডিলিট করমু?")) return;
-  customers.splice(index, 1);
-  save();
-  renderCustomers();
+  customers.splice(index, 1); save(); renderCustomers();
 }
-
 function addCustomer(){
   let name = document.getElementById("newName").value.trim();
   let startInput = document.getElementById("newStart").value;
@@ -172,10 +182,7 @@ function addCustomer(){
   endDate.setDate(endDate.getDate() + days);
   let startBn = startDate.toLocaleDateString('bn-BD', {day:'numeric', month:'long', year:'numeric'});
   customers.push({ name: name, end: endDate.toISOString(), start: startBn });
-  save();
-  document.getElementById("newName").value = "";
-  renderCustomers();
-  alert(name + " যোগ হইছে!");
+  save(); document.getElementById("newName").value = ""; renderCustomers(); alert(name + " যোগ হইছে!");
 }
 </script>
 </body>
