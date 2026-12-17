@@ -1,9 +1,0 @@
-name: my_control
-description: My Control - Full Phone Control
-environment:
-  sdk: '>=3.0.0 <4.0.0'
-dependencies:
-  flutter:
-    sdk: flutter
-  web_socket_channel: ^2.4.0
-  shared_preferences: ^2.2.0
